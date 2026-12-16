@@ -1,0 +1,308 @@
+.page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--scene);
+  color: #fffcf7;
+}
+
+/* Le cadre du décor : tout l'écran, ou le bas de l'écran sur téléphone. */
+.cadre {
+  position: absolute;
+  inset: 0;
+}
+
+.scene,
+.toile {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scene {
+  object-fit: cover;
+  animation: fondu 0.8s var(--ease) both;
+}
+
+.voile {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #15140fa0, #15140f5c 36%, transparent 58%, #10120e80);
+}
+
+.entete,
+.pied {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.entete {
+  top: 4%;
+}
+
+.marque {
+  text-decoration: none;
+  padding: 6px 0;
+}
+
+.menuBouton {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  letter-spacing: 0.06em;
+}
+
+.texte {
+  position: absolute;
+  top: 15%;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  padding: 0 20px;
+  text-align: center;
+  animation: monte 0.8s var(--ease) both;
+}
+
+.surtitre {
+  margin: 0 0 14px;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.texte h1 {
+  font-size: clamp(40px, 5.4vw, 84px);
+  text-wrap: balance;
+}
+
+.phrase {
+  max-width: 520px;
+  margin: 14px auto 24px;
+  font-size: 18px;
+  opacity: 0.92;
+  text-wrap: balance;
+}
+
+.pied {
+  bottom: 4%;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.pied > button:last-child {
+  justify-self: end;
+}
+
+.pied > button:first-child {
+  justify-self: start;
+}
+
+.pied > button {
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+}
+
+.pied > button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.points {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.points button {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.points button::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: #fffcf766;
+  transition: background 0.3s, transform 0.3s;
+}
+
+.points button.actif::after {
+  background: #fffcf7;
+  transform: scale(1.25);
+}
+
+.passerMarche {
+  position: absolute;
+  right: 5%;
+  bottom: 4%;
+  z-index: 2;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: var(--rayon);
+  background: #161811bb;
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+/* Menu */
+.menu {
+  width: min(460px, 92vw);
+  max-height: 92svh;
+  padding: 0;
+  border: 0;
+  background: var(--sable);
+  color: var(--encre);
+}
+
+.menu::backdrop {
+  background: #15140fb0;
+  backdrop-filter: blur(3px);
+}
+
+.menu[open] {
+  animation: monte 0.4s var(--ease) both;
+}
+
+.menuCorps {
+  padding: 36px 36px 28px;
+}
+
+.menuTitre {
+  margin: 0 0 12px;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--argile-fonce);
+}
+
+.menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu nav button {
+  display: block;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  background: none;
+  text-align: left;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-variation-settings: 'SOFT' 60, 'opsz' 72;
+  letter-spacing: -0.02em;
+  color: var(--nuit);
+  transition: color 0.2s, padding 0.2s var(--ease);
+}
+
+.menu nav button:hover {
+  color: var(--argile);
+  padding-left: 6px;
+}
+
+.menuPied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 22px;
+  font-size: 15px;
+}
+
+.menuPied a {
+  padding: 8px 0;
+  text-underline-offset: 4px;
+}
+
+.fermer {
+  margin-top: 14px;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@keyframes monte {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fondu {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Téléphone en portrait : la légende au-dessus du décor, le personnage entier. */
+@media (max-aspect-ratio: 4/5) {
+  .cadre {
+    top: 40%;
+  }
+  .voile {
+    background: linear-gradient(180deg, transparent 38%, var(--scene) 40%, transparent 52%, transparent 80%, #10120e99);
+  }
+  .texte {
+    top: 9%;
+  }
+  .texte h1 {
+    font-size: 40px;
+  }
+  .phrase {
+    margin: 10px auto 18px;
+    font-size: 16px;
+  }
+  .libelle {
+    display: none;
+  }
+  .pied > button {
+    font-size: 22px;
+    min-width: 44px;
+  }
+}
+
+@media (max-height: 560px) and (min-aspect-ratio: 4/5) {
+  .texte {
+    top: 13%;
+  }
+  .texte h1 {
+    font-size: 36px;
+  }
+  .phrase {
+    margin: 6px auto 12px;
+    font-size: 15px;
+  }
+  .surtitre {
+    margin-bottom: 6px;
+  }
+}

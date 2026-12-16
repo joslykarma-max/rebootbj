@@ -1,0 +1,471 @@
+.page {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 104px 6vw 56px;
+}
+
+.decor {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, #15140f8c, transparent 26%),
+    linear-gradient(90deg, transparent 35%, #15140f59 100%);
+}
+
+.entete {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 5vw;
+  color: #fffcf7;
+}
+
+.marque {
+  padding: 6px 0;
+  text-decoration: none;
+}
+
+.quitter {
+  padding: 10px 0;
+  font-size: 15px;
+  text-underline-offset: 4px;
+}
+
+.carte {
+  width: min(540px, 100%);
+  padding: 34px 38px 28px;
+  background: var(--sable);
+  box-shadow: 0 40px 90px -30px #000a;
+  animation: entre 0.7s var(--ease) both;
+}
+
+.haut {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.surtitre {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--argile-fonce);
+}
+
+.progression {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gris);
+  font-variant-numeric: tabular-nums;
+}
+
+.barre {
+  height: 2px;
+  margin: 12px 0 26px;
+  background: var(--trait);
+}
+
+.barre > div {
+  height: 100%;
+  background: var(--argile);
+  transform-origin: left;
+  transition: transform 0.5s var(--ease);
+}
+
+.etape {
+  animation: entre 0.45s var(--ease) both;
+}
+
+.etape h1,
+.merci h1 {
+  font-size: clamp(28px, 3vw, 38px);
+  color: var(--nuit);
+  text-wrap: balance;
+}
+
+.carte h1:focus {
+  outline: none;
+}
+
+.aide {
+  margin: 10px 0 0;
+  color: var(--gris);
+  font-size: 15px;
+}
+
+.champs {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+/* Champs texte */
+.champ {
+  display: grid;
+  gap: 6px;
+}
+
+.champ label {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.champ input,
+.champ textarea {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  background: var(--ivoire);
+  font-size: 16px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.champ textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.champ input:focus,
+.champ textarea:focus {
+  outline: none;
+  border-color: var(--argile);
+  box-shadow: 0 0 0 3px #b66e4526;
+}
+
+.compte {
+  justify-self: end;
+  font-size: 12px;
+  color: var(--gris);
+}
+
+.sousTitre {
+  margin: 6px 0 -6px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Pastilles de choix */
+.choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choix label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 17px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--ivoire);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.choix label:hover {
+  border-color: var(--argile);
+}
+
+.choix input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choix label:has(input:focus-visible) {
+  outline: 2px solid var(--argile);
+  outline-offset: 2px;
+}
+
+.choix label.coche {
+  border-color: var(--nuit);
+  background: var(--nuit);
+  color: var(--sable);
+}
+
+.choixGrand {
+  display: grid;
+}
+
+.choixGrand label {
+  display: grid;
+  gap: 2px;
+  padding: 14px 18px;
+  border-radius: 14px;
+}
+
+.choixLibelle {
+  font-family: inherit;
+}
+
+.choixGrand .choixLibelle {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-variation-settings: 'SOFT' 60, 'opsz' 48;
+  letter-spacing: -0.015em;
+}
+
+.choixDetail {
+  font-size: 14px;
+  color: var(--gris);
+}
+
+.coche .choixDetail {
+  color: #e7dccb;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.case input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--argile);
+}
+
+/* Nombre de personnes */
+.compteur {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.compteur button {
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--trait);
+  border-radius: 50%;
+  background: var(--ivoire);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.compteur button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.compteur input {
+  width: 84px;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: 46px;
+  color: var(--nuit);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.compteur input::-webkit-inner-spin-button,
+.compteur input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.compteurUnite {
+  color: var(--gris);
+}
+
+/* Erreurs et actions */
+.erreur {
+  min-height: 1.5em;
+  margin: 16px 0 0;
+  color: #a3412a;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.piege {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+
+/* Récapitulatif */
+.recap {
+  margin: 0;
+}
+
+.recap > div {
+  display: grid;
+  grid-template-columns: 104px 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--trait);
+}
+
+.recap dt {
+  color: var(--gris);
+  font-size: 14px;
+}
+
+.recap dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.recap :global(.lien) {
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+/* L'enveloppe du cadeau : ivoire, ruban anthracite */
+.enveloppe {
+  position: relative;
+  padding: 56px 26px 26px;
+  border: 1px solid var(--trait);
+  background: var(--ivoire);
+  text-align: center;
+  box-shadow: 0 18px 40px -26px #24231f66;
+}
+
+.enveloppe::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  height: 7px;
+  background: #34332f;
+}
+
+.enveloppe::after {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  border-radius: 50%;
+  background: #34332f;
+  box-shadow: -14px 2px 0 -4px #34332f, 14px 2px 0 -4px #34332f;
+}
+
+.enveloppe p {
+  margin: 0;
+}
+
+.enveloppePour {
+  font-family: var(--serif);
+  font-size: 30px;
+  color: var(--nuit);
+}
+
+.enveloppeOccasion {
+  margin-top: 6px !important;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--argile-fonce);
+}
+
+.enveloppeMoment {
+  margin-top: 14px !important;
+}
+
+.enveloppeMessage {
+  margin-top: 14px !important;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  white-space: pre-wrap;
+}
+
+.enveloppeDe {
+  margin-top: 16px !important;
+  font-size: 14px;
+  color: var(--gris);
+}
+
+/* Merci */
+.merci p {
+  margin: 14px 0 26px;
+  font-size: 17px;
+}
+
+@keyframes entre {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Téléphone : le décor en haut, la carte remonte comme une feuille. */
+@media (max-width: 720px) {
+  .page {
+    display: block;
+    padding: 28svh 0 0;
+  }
+  .decor {
+    height: 44svh;
+  }
+  .voile {
+    height: 44svh;
+    background: linear-gradient(180deg, #15140f99, transparent 45%);
+  }
+  .entete {
+    padding: 18px 20px;
+  }
+  .carte {
+    width: 100%;
+    min-height: 72svh;
+    padding: 26px 22px 36px;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -20px 50px -30px #0008;
+  }
+  .recap > div {
+    grid-template-columns: 1fr auto;
+  }
+  .recap dt {
+    grid-column: 1 / -1;
+    margin-bottom: -8px;
+  }
+}

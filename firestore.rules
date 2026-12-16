@@ -1,0 +1,77 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ───────────── Reboot : demandes et dashboard ─────────────
+
+    // Un compte a accès au dashboard s'il a un document dans `admins`.
+    // Ces documents ne s'ajoutent que depuis la console Firebase.
+    function estAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function chaine(d, k, max) {
+      return !(k in d) || (d[k] is string && d[k].size() <= max);
+    }
+
+    function demandeValide(d) {
+      return d.keys().hasOnly(['type', 'statut', 'createdAt', 'nom', 'canal', 'telephone', 'email',
+                               'experience', 'envie', 'personnes', 'date', 'flexible', 'budget',
+                               'destinataire', 'occasion', 'message'])
+        && d.type in ['commande', 'cadeau', 'groupe', 'contact']
+        && d.statut == 'nouvelle'
+        && d.createdAt == request.time
+        && d.canal in ['whatsapp', 'appel', 'email']
+        && (('telephone' in d) || ('email' in d))
+        && chaine(d, 'nom', 120) && chaine(d, 'telephone', 40) && chaine(d, 'email', 160)
+        && chaine(d, 'envie', 2000) && chaine(d, 'message', 2000)
+        && chaine(d, 'destinataire', 80) && chaine(d, 'occasion', 120)
+        && chaine(d, 'experience', 40) && chaine(d, 'budget', 60) && chaine(d, 'date', 20)
+        && (!('personnes' in d) || (d.personnes is int && d.personnes >= 1 && d.personnes <= 500))
+        && (!('flexible' in d) || d.flexible is bool);
+    }
+
+    match /demandes/{id} {
+      allow create: if demandeValide(request.resource.data);
+      allow read, delete: if estAdmin();
+      allow update: if estAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['statut', 'note', 'majAt'])
+        && request.resource.data.statut in ['nouvelle', 'en-cours', 'traitee', 'archivee']
+        && chaine(request.resource.data, 'note', 2000);
+    }
+
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ───────────── Ancien site (v1), conservé tant qu'il est en ligne ─────────────
+
+    // Users : chacun ne lit/écrit QUE son propre document
+    match /users/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+
+      // Sous-collections privées (itineraires, quiz_history)
+      match /{sub}/{doc} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
+    // Posts communauté : tout utilisateur connecté lit ; création bloquée au propriétaire ; likes autorisés
+    match /posts/{postId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.content is string
+                    && request.resource.data.content.size() < 2000;
+      allow update: if request.auth != null
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']);
+      allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
+    }
+  }
+}

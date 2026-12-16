@@ -1,0 +1,141 @@
+.page {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* La vidéo, l'image de pose et la silhouette partagent exactement le même cadre. */
+.scene,
+.silhouette {
+  position: fixed;
+  left: 0;
+  top: 43%;
+  width: 100%;
+  height: 84%;
+  transform: translateY(-50%);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.toile {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* Le personnage reste devant les fleurs. */
+.silhouette {
+  z-index: 2;
+}
+
+.entete,
+.intro,
+.passer,
+.lancer {
+  z-index: 3;
+}
+
+.entete {
+  position: fixed;
+  top: 4vh;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  color: var(--nuit);
+  pointer-events: none;
+  animation: apparait 1.4s 0.4s both;
+}
+
+.intro {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 76%;
+  padding: 0 20px;
+  text-align: center;
+  pointer-events: none;
+  animation: apparait 0.6s both;
+}
+
+.intro h1 {
+  margin-bottom: 8px;
+  font-size: clamp(26px, 3vw, 36px);
+  font-style: italic;
+  color: var(--nuit);
+}
+
+.geste {
+  pointer-events: auto;
+  padding: 10px 16px;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.jauge {
+  width: 140px;
+  height: 2px;
+  margin: 2px auto 0;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ece6dc;
+}
+
+.jauge > div {
+  height: 100%;
+  background: var(--argile);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.passer {
+  position: fixed;
+  right: 5vw;
+  bottom: 4vh;
+  padding: 10px 0;
+  color: var(--gris);
+  font-size: 14px;
+  text-underline-offset: 4px;
+  animation: apparait 1s 1.2s both;
+}
+
+.lancer {
+  position: fixed;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+}
+
+@keyframes apparait {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-height: 550px) {
+  .intro {
+    top: 62%;
+  }
+}
+
+@media (max-width: 620px) {
+  .passer {
+    left: 0;
+    right: 0;
+    text-align: center;
+  }
+}

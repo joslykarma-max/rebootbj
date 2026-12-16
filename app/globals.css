@@ -1,0 +1,151 @@
+/* Reboot : couleurs et typographies de la Maison. */
+:root {
+  --sable: #f7f2ea;      /* fond principal, mur chaulé */
+  --lin: #ede4d6;        /* fonds secondaires, lin */
+  --ivoire: #fffdf9;     /* cartes */
+  --argile: #b66e45;     /* accent : terre cuite, boutons */
+  --argile-fonce: #8e5232;
+  --nuit: #1d2639;       /* bleu du boubou, titres */
+  --encre: #24231f;      /* texte */
+  --gris: #6e6a62;       /* texte secondaire */
+  --trait: #e2d8c8;      /* bordures */
+  --feuille: #56603f;    /* vert des palmes */
+  --scene: #15140f;      /* fond des décors */
+
+  --serif: var(--font-fraunces), Georgia, serif;
+  --sans: var(--font-figtree), system-ui, sans-serif;
+
+  --rayon: 40px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--sable);
+  color: var(--encre);
+  font: 16px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 380;
+  font-variation-settings: 'SOFT' 60, 'opsz' 96;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Logo */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  line-height: 1;
+}
+.logo-mot {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-variation-settings: 'SOFT' 30, 'opsz' 24;
+  font-size: 1.05em;
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+}
+
+/* Boutons de la Maison */
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--rayon);
+  background: var(--argile);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.bouton:hover {
+  background: var(--argile-fonce);
+}
+.bouton:active {
+  transform: scale(0.98);
+}
+.bouton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.bouton-clair {
+  background: var(--ivoire);
+  color: var(--encre);
+}
+.bouton-clair:hover {
+  background: #fff;
+}
+.lien {
+  background: none;
+  border: 0;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

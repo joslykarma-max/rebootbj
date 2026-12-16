@@ -1,0 +1,474 @@
+/* Dashboard : sobre, lisible, dans les couleurs de la Maison. */
+
+.ecran {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.accueil {
+  width: min(420px, 100%);
+  padding: 44px 36px;
+  background: var(--ivoire);
+  border: 1px solid var(--trait);
+  text-align: center;
+  color: var(--nuit);
+}
+
+.accueil h1 {
+  margin: 26px 0 8px;
+  font-size: 34px;
+}
+
+.accueil p {
+  margin: 0 0 24px;
+  color: var(--encre);
+}
+
+.discret {
+  color: var(--gris);
+  font-size: 14px;
+}
+
+.erreur {
+  margin: 12px 0;
+  color: #a3412a;
+}
+
+.app {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 28px 28px;
+}
+
+.barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--trait);
+}
+
+.titre {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--nuit);
+  font-family: var(--serif);
+  font-size: 20px;
+}
+
+.separateur {
+  width: 1px;
+  height: 22px;
+  background: var(--trait);
+}
+
+.compte {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+}
+
+.email {
+  color: var(--gris);
+}
+
+.compte button {
+  white-space: nowrap;
+}
+
+/* Chiffres */
+.chiffres {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 22px 0 18px;
+}
+
+.chiffre {
+  display: grid;
+  gap: 2px;
+  padding: 16px 18px;
+  border: 1px solid var(--trait);
+  background: var(--ivoire);
+  text-align: left;
+  transition: border-color 0.2s;
+}
+
+.chiffre:hover {
+  border-color: var(--argile);
+}
+
+.chiffreValeur {
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--nuit);
+  font-variant-numeric: tabular-nums;
+}
+
+.chiffreLibelle {
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.chiffreAccent {
+  border-color: var(--argile);
+  background: #b66e4512;
+}
+
+.chiffreAccent .chiffreValeur {
+  color: var(--argile-fonce);
+}
+
+/* Outils */
+.outils {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.types button,
+.statuts button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--trait);
+  border-radius: var(--rayon);
+  background: var(--ivoire);
+  font-size: 14px;
+}
+
+.types button[aria-pressed='true'],
+.statuts button[aria-pressed='true'] {
+  border-color: var(--nuit);
+  background: var(--nuit);
+  color: var(--sable);
+}
+
+.filtres {
+  display: flex;
+  gap: 8px;
+}
+
+.filtres select,
+.filtres input {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  background: var(--ivoire);
+  font-size: 14px;
+}
+
+.filtres input {
+  width: 220px;
+}
+
+/* Liste + détail */
+.corps {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) 1fr;
+  gap: 18px;
+  min-height: 0;
+}
+
+.liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--trait);
+  background: var(--ivoire);
+  max-height: calc(100svh - 270px);
+  overflow-y: auto;
+}
+
+.vide {
+  padding: 28px 22px;
+  color: var(--gris);
+}
+
+.liste > .discret {
+  padding: 22px;
+}
+
+.ligne {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 14px 18px 14px 34px;
+  border: 0;
+  border-bottom: 1px solid var(--trait);
+  background: none;
+  text-align: left;
+}
+
+.ligne:hover {
+  background: var(--sable);
+}
+
+.ligneActive,
+.ligneActive:hover {
+  background: var(--lin);
+}
+
+.pastille {
+  position: absolute;
+  top: 20px;
+  left: 14px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.st-nouvelle {
+  background: var(--argile);
+  box-shadow: 0 0 0 3px #b66e4530;
+}
+
+.st-en-cours {
+  background: #d9a441;
+}
+
+.st-traitee {
+  background: var(--feuille);
+}
+
+.st-archivee {
+  background: #c9c2b6;
+}
+
+.ligneHaut {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ligneType {
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--argile-fonce);
+}
+
+.ligneDate {
+  font-size: 13px;
+  color: var(--gris);
+  white-space: nowrap;
+}
+
+.ligneNom {
+  font-weight: 600;
+  color: var(--nuit);
+}
+
+.ligneResume {
+  font-size: 14px;
+  color: var(--gris);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detailVide {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--trait);
+  color: var(--gris);
+  text-align: center;
+  padding: 24px;
+}
+
+.detail {
+  padding: 28px 32px;
+  border: 1px solid var(--trait);
+  background: var(--ivoire);
+  max-height: calc(100svh - 270px);
+  overflow-y: auto;
+}
+
+.retour {
+  display: none;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.detailType {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--argile-fonce);
+}
+
+.detail h2 {
+  font-size: 32px;
+  color: var(--nuit);
+}
+
+.detail h2 + .discret {
+  margin: 6px 0 0;
+}
+
+.statuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 20px 0 6px;
+}
+
+.contact {
+  margin-top: 22px;
+  padding: 18px 20px;
+  background: var(--sable);
+}
+
+.contact h3,
+.note label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gris);
+}
+
+.contact p {
+  margin: 0 0 12px;
+}
+
+.boutonsContact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.boutonsContact :global(.bouton) {
+  min-height: 42px;
+  padding: 0 18px;
+  font-size: 15px;
+}
+
+.boutonsContact :global(.bouton-clair) {
+  border: 1px solid var(--trait);
+}
+
+.champs {
+  margin: 22px 0 0;
+}
+
+.champs > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 16px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--trait);
+}
+
+.champs dt {
+  color: var(--gris);
+  font-size: 14px;
+}
+
+.champs dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin-top: 24px;
+}
+
+.note textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  background: #fff;
+  resize: vertical;
+}
+
+.noteActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+}
+
+.noteActions :global(.bouton) {
+  min-height: 42px;
+  border: 1px solid var(--trait);
+  font-size: 15px;
+}
+
+.supprimer {
+  color: #a3412a;
+  font-size: 14px;
+}
+
+.etat {
+  min-height: 1.4em;
+  margin: 12px 0 0;
+  color: var(--feuille);
+  font-size: 14px;
+}
+
+@media (max-width: 860px) {
+  .app {
+    padding: 0 16px 20px;
+  }
+  .email {
+    display: none;
+  }
+  .chiffres {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .filtres {
+    width: 100%;
+  }
+  .filtres input {
+    flex: 1;
+    width: auto;
+  }
+  .corps {
+    grid-template-columns: 1fr;
+  }
+  .liste,
+  .detail {
+    max-height: none;
+  }
+  .detailVide {
+    display: none;
+  }
+  .avecDetail .liste {
+    display: none;
+  }
+  .retour {
+    display: inline-block;
+  }
+  .detail {
+    padding: 22px 18px;
+  }
+  .champs > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
