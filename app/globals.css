@@ -83,19 +83,28 @@ a {
 }
 
 /* Logo */
+/* Logo (image) : hauteur donnée par --h, largeur proportionnelle */
 .logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6em;
-  line-height: 1;
+  display: block;
+  height: var(--h, 44px);
+  width: auto;
+  max-width: 100%;
 }
-.logo-mot {
-  font-family: var(--serif);
-  font-weight: 500;
-  font-variation-settings: 'SOFT' 30, 'opsz' 24;
-  font-size: 1.05em;
-  letter-spacing: 0.24em;
-  margin-right: -0.24em;
+.logo-plaque {
+  box-sizing: content-box;
+  padding: 7px 13px;
+  background: #fffcf7eb;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px #0000004d;
+}
+@media (max-width: 600px) {
+  .logo {
+    height: calc(var(--h, 44px) * 0.8);
+  }
+  .logo-plaque {
+    padding: 5px 10px;
+    border-radius: 12px;
+  }
 }
 
 /* Boutons de la Maison */

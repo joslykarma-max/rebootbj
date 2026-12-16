@@ -1,6 +1,7 @@
 // Les six lieux de la Maison, dans l'ordre de la marche.
-// `ancre` place les pieds du personnage sur le décor pendant la marche :
-// [x, y] en fraction de l'image, puis la hauteur du corps en fraction de l'image.
+// `ancre` place le personnage qui marche exactement sur celui de l'image du lieu :
+// [x de la tête, y des pieds, hauteur du corps (tête → pieds)], en fraction de l'image.
+// Mesurées sur les images des lieux (haut de la tête détecté, bas des chaussures relevé).
 
 export type Lieu = {
   slug: string
@@ -24,7 +25,7 @@ export const LIEUX: Lieu[] = [
     decor: 'Une cour intérieure à Cotonou, porte en bois ouverte, banc blanc et ombre de palmier.',
     action: 'Découvrir les expériences',
     vers: 1,
-    ancre: [0.462, 0.947, 0.351],
+    ancre: [0.4635, 0.947, 0.366],
   },
   {
     slug: 'soir-a-deux',
@@ -34,7 +35,7 @@ export const LIEUX: Lieu[] = [
     decor: 'Un appartement aux rideaux de lin, une table dressée pour deux face à la mer au crépuscule.',
     action: 'Imaginer mon moment à deux',
     vers: '/commander?experience=soir-a-deux',
-    ancre: [0.496, 0.913, 0.276],
+    ancre: [0.498, 0.895, 0.303],
   },
   {
     slug: 'au-fil-de-l-eau',
@@ -44,7 +45,7 @@ export const LIEUX: Lieu[] = [
     decor: 'Une cascade dans une forêt de fougères, une pierre au bord de l’eau.',
     action: 'Choisir la nature',
     vers: '/commander?experience=au-fil-de-l-eau',
-    ancre: [0.497, 0.905, 0.303],
+    ancre: [0.495, 0.897, 0.3205],
   },
   {
     slug: 'atelier',
@@ -54,7 +55,7 @@ export const LIEUX: Lieu[] = [
     decor: 'Un atelier lumineux : table de travail, papiers, matières et deux chaises.',
     action: 'Commencer ma demande',
     vers: '/commander',
-    ancre: [0.498, 0.907, 0.389],
+    ancre: [0.498, 0.906, 0.4115],
   },
   {
     slug: 'grande-table',
@@ -64,7 +65,7 @@ export const LIEUX: Lieu[] = [
     decor: 'Une grande table dressée sous un arbre, guirlandes allumées à la tombée du jour.',
     action: 'Être prévenu de la prochaine édition',
     vers: '/groupe',
-    ancre: [0.417, 0.929, 0.36],
+    ancre: [0.417, 0.928, 0.3534],
   },
   {
     slug: 'cadeau',
@@ -74,7 +75,7 @@ export const LIEUX: Lieu[] = [
     decor: 'Une console en pierre sous une voûte, une enveloppe ivoire nouée d’un ruban.',
     action: 'Préparer mon cadeau',
     vers: '/offrir',
-    ancre: [0.453, 0.919, 0.34],
+    ancre: [0.4535, 0.888, 0.371],
   },
 ]
 

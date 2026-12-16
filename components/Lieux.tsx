@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { creerBalade, type Balade } from '@/lib/balade'
 import { LIEUX, ONGLETS } from '@/lib/lieux'
+import { OFFRES } from '@/lib/offres'
 import { Logo } from './Logo'
 import s from './Lieux.module.css'
 
@@ -19,10 +20,12 @@ export default function Lieux() {
   const toile = useRef<HTMLCanvasElement>(null)
   const balade = useRef<Balade | null>(null)
   const menu = useRef<HTMLDialogElement>(null)
+  const indice = useRef<HTMLSpanElement>(null)
 
-  function montrer(i: number) {
+  function montrer(i: number, fondu = false) {
     destination.current = null
-    balade.current?.arreter()
+    if (fondu) balade.current?.estomper()
+    else balade.current?.arreter()
     courantRef.current = i
     setCourant(i)
     setEnMarche(false)
@@ -36,13 +39,16 @@ export default function Lieux() {
       montrer(i)
       return
     }
+    // Pour un lieu éloigné (depuis le menu), on ne marche que la dernière étape.
+    const sens = Math.sign(i - courantRef.current)
+    const depart = Math.abs(i - courantRef.current) > 1 ? i - sens : courantRef.current
     destination.current = i
     setEnMarche(true)
-    balade.current.demarrer(courantRef.current, i, () => montrer(i))
+    balade.current.demarrer(depart, i, () => montrer(i, true))
   }
 
   function passerLaMarche() {
-    if (destination.current !== null) montrer(destination.current)
+    if (destination.current !== null) montrer(destination.current, true)
   }
 
   useEffect(() => {
@@ -72,6 +78,16 @@ export default function Lieux() {
 
   const lieu = LIEUX[courant]
   const dernier = LIEUX.length - 1
+  const invitation = OFFRES[lieu.slug]?.invitation ?? 'Découvrir ce lieu'
+
+  // L'indice « Voir le détail » suit le pointeur sur le décor.
+  function suivrePointeur(e: React.MouseEvent<HTMLAnchorElement>) {
+    const r = e.currentTarget.getBoundingClientRect()
+    indice.current?.style.setProperty('--x', `${e.clientX - r.left}px`)
+    indice.current?.style.setProperty('--y', `${e.clientY - r.top}px`)
+    // Près du bord droit, l'indice passe à gauche du pointeur.
+    indice.current?.classList.toggle(s.indiceGauche, e.clientX - r.left > r.width - 300)
+  }
 
   return (
     <main className={s.page}>
@@ -79,12 +95,27 @@ export default function Lieux() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={s.scene} src={`/lieux/${courant}.webp`} alt={lieu.decor} />
         <canvas ref={toile} className={s.toile} hidden aria-hidden="true" />
+        {/* Tout le décor mène au détail du lieu. Doublé par le lien texte, accessible au clavier. */}
+        {!enMarche && (
+          <Link
+            href={`/lieux/${lieu.slug}`}
+            className={s.lienScene}
+            tabIndex={-1}
+            aria-hidden="true"
+            onMouseMove={suivrePointeur}
+          >
+            <span ref={indice} className={s.indice}>
+              {invitation}
+            </span>
+          </Link>
+        )}
       </div>
-      <div className={s.voile} hidden={enMarche} />
+      {/* Le voile s'efface en fondu pendant la marche, et revient en fondu à l'arrivée. */}
+      <div className={`${s.voile} ${enMarche ? s.voileEteint : ''}`} />
 
       <header className={s.entete} hidden={enMarche}>
         <Link href="/" aria-label="Reboot, revivre l’ouverture" className={s.marque}>
-          <Logo />
+          <Logo plaque />
         </Link>
         <button className={s.menuBouton} onClick={() => menu.current?.showModal()}>
           Menu
@@ -105,6 +136,9 @@ export default function Lieux() {
               {lieu.action}
             </Link>
           )}
+          <Link className={s.lienDetail} href={`/lieux/${lieu.slug}`}>
+            {invitation}
+          </Link>
         </section>
       )}
 

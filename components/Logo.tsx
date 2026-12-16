@@ -1,30 +1,27 @@
-// Logo Reboot : une arche (la porte de la Maison) et un soleil bas,
-// suivis du mot REBOOT. La couleur suit `currentColor`.
+// Logo Reboot : lettres noires vernies, « o » en symbole marche/arrêt, barre de chargement
+// et vigne fleurie. Image à fond transparent, en trois tailles (public/logo).
+// `taille` est la hauteur affichée, en pixels ; elle est réduite d'un cinquième sur téléphone.
+// `plaque` pose le logo sur une petite plaque ivoire : à utiliser sur les photos sombres,
+// où le noir verni se perdrait.
 
-export function Arche({ className, taille = 22 }: { className?: string; taille?: number }) {
+import type { CSSProperties } from 'react'
+
+const RATIO = 1691 / 656 // largeur / hauteur de l'image recadrée
+
+export function Logo({ className, taille = 44, plaque }: { className?: string; taille?: number; plaque?: boolean }) {
+  const largeur = Math.round(taille * RATIO)
   return (
-    <svg
-      className={className}
-      width={(taille * 28) / 36}
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={`logo ${plaque ? 'logo-plaque' : ''} ${className ?? ''}`}
+      src="/logo/reboot-960.webp"
+      srcSet="/logo/reboot-480.webp 480w, /logo/reboot-960.webp 960w, /logo/reboot-1600.webp 1600w"
+      sizes={`${largeur}px`}
+      width={largeur}
       height={taille}
-      viewBox="0 0 28 36"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path d="M3 35V14.5C3 8.15 7.92 3 14 3s11 5.15 11 11.5V35" stroke="currentColor" strokeWidth="2.2" />
-      <circle cx="14" cy="22" r="3.6" fill="currentColor" />
-      <path d="M8 35h12" stroke="currentColor" strokeWidth="2.2" />
-    </svg>
-  )
-}
-
-export function Logo({ className, taille = 22 }: { className?: string; taille?: number }) {
-  return (
-    <span className={`logo ${className ?? ''}`} aria-label="Reboot" role="img">
-      <Arche taille={taille} />
-      <span className="logo-mot" aria-hidden="true">
-        REBOOT
-      </span>
-    </span>
+      alt="Reboot"
+      decoding="async"
+      style={{ '--h': `${taille}px` } as CSSProperties}
+    />
   )
 }

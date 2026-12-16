@@ -15,11 +15,11 @@ const MOMENTS: { valeur: Experience; libelle: string }[] = [
   { valeur: 'sur-mesure', libelle: 'À composer ensemble' },
 ]
 
-export default function Cadeau() {
+export default function Cadeau({ experienceInitiale }: { experienceInitiale?: Experience } = {}) {
   const [etape, setEtape] = useState(0)
   const [destinataire, setDestinataire] = useState('')
   const [occasion, setOccasion] = useState<string>()
-  const [experience, setExperience] = useState<Experience>()
+  const [experience, setExperience] = useState<Experience | undefined>(experienceInitiale)
   const [budget, setBudget] = useState<string>()
   const [message, setMessage] = useState('')
   const [contact, setContact] = useState<Coordonnees>({ nom: '', canal: 'whatsapp', telephone: '', email: '' })

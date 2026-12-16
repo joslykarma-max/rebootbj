@@ -73,7 +73,7 @@ export function Parcours({ decor, surtitre, etapes, etape, setEtape, envoyer, li
 
       <header className={s.entete}>
         <Link href="/lieux" className={s.marque} aria-label="Reboot, retour aux lieux">
-          <Logo />
+          <Logo plaque />
         </Link>
         <Link href={retourHref} className={s.quitter}>
           Revenir au lieu

@@ -83,7 +83,7 @@ export default function Dashboard() {
     return (
       <main className={s.ecran}>
         <div className={s.accueil}>
-          <Logo taille={28} />
+          <Logo taille={48} />
           <h1>Les demandes</h1>
           {acces.etat === 'refuse' ? (
             <>
@@ -203,7 +203,7 @@ export function VueDemandes({
     <div className={s.app}>
       <header className={s.barre}>
         <div className={s.titre}>
-          <Logo taille={20} />
+          <Logo taille={32} />
           <span className={s.separateur} aria-hidden="true" />
           <span>Demandes</span>
         </div>
