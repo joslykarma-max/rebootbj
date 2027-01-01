@@ -274,7 +274,7 @@ export default function Ouverture() {
       <img className={s.silhouette} src="/ouverture/silhouette.webp" alt="" hidden={enMarche} />
 
       <header className={s.entete}>
-        <Logo taille={48} plaque />
+        <Logo taille={48} />
       </header>
 
       {phase === 'bloque' && (

@@ -141,7 +141,7 @@ export default function Lieux() {
 
       <header className={s.entete} hidden={enMarche}>
         <Link href="/" aria-label="Reboot, revivre l’ouverture" className={s.marque}>
-          <Logo plaque />
+          <Logo />
         </Link>
         <button className={s.menuBouton} onClick={() => menu.current?.showModal()}>
           Menu

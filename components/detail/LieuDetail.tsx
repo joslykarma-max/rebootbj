@@ -23,7 +23,7 @@ export default function LieuDetail({ index }: { index: number }) {
     <div className={s.page}>
       <header className={s.entete}>
         <Link href="/lieux" className={s.marque} aria-label="Reboot, retour à la Maison">
-          <Logo plaque />
+          <Logo />
         </Link>
         <Link href={retour} className={s.retour}>
           <span aria-hidden="true">←</span> Revenir au lieu

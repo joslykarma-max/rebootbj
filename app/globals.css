@@ -90,20 +90,9 @@ a {
   width: auto;
   max-width: 100%;
 }
-.logo-plaque {
-  box-sizing: content-box;
-  padding: 7px 13px;
-  background: #fffcf7eb;
-  border-radius: 16px;
-  box-shadow: 0 8px 28px #0000004d;
-}
 @media (max-width: 600px) {
   .logo {
     height: calc(var(--h, 44px) * 0.8);
-  }
-  .logo-plaque {
-    padding: 5px 10px;
-    border-radius: 12px;
   }
 }
 
