@@ -1,11 +1,12 @@
 'use client'
 
-// Les six lieux de la Maison. Le visiteur avance de lieu en lieu :
-// le texte s'efface, le personnage marche jusqu'au lieu suivant,
-// puis le titre, la phrase et le bouton réapparaissent.
+// Les six lieux de la Maison. Le visiteur avance de lieu en lieu.
+// Le texte de chaque lieu (titre, phrase, bouton) est une pancarte plantée dans le décor :
+// pendant la marche, le personnage dépasse celle du départ, qui sort de l'écran au rythme
+// du décor, et celle du lieu suivant arrive de l'autre côté.
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { creerBalade, type Balade } from '@/lib/balade'
 import { LIEUX, ONGLETS } from '@/lib/lieux'
 import { OFFRES } from '@/lib/offres'
@@ -14,13 +15,33 @@ import s from './Lieux.module.css'
 
 export default function Lieux() {
   const [courant, setCourant] = useState(0)
-  const [enMarche, setEnMarche] = useState(false)
+  // Pendant une marche : [lieu de départ, lieu d'arrivée].
+  const [trajet, setTrajet] = useState<[number, number] | null>(null)
+  const enMarche = trajet !== null
   const courantRef = useRef(0)
   const destination = useRef<number | null>(null)
   const toile = useRef<HTMLCanvasElement>(null)
   const balade = useRef<Balade | null>(null)
   const menu = useRef<HTMLDialogElement>(null)
   const indice = useRef<HTMLSpanElement>(null)
+  const pancartes = useRef<HTMLDivElement>(null)
+
+  // Décale chaque pancarte comme le décor de son lieu (appelé à chaque image de la marche).
+  function suivre(position: number, pas: number) {
+    pancartes.current?.querySelectorAll<HTMLElement>('[data-lieu]').forEach((el) => {
+      el.style.transform = `translate3d(${((Number(el.dataset.lieu) - position) * pas).toFixed(1)}px, 0, 0)`
+      el.style.visibility = 'visible'
+    })
+  }
+
+  // Arrivée (ou marche passée) : la pancarte du lieu reprend sa place, avant l'affichage.
+  useLayoutEffect(() => {
+    if (trajet) return
+    pancartes.current?.querySelectorAll<HTMLElement>('[data-lieu]').forEach((el) => {
+      el.style.transform = ''
+      el.style.visibility = ''
+    })
+  }, [trajet])
 
   function montrer(i: number, fondu = false) {
     destination.current = null
@@ -28,7 +49,7 @@ export default function Lieux() {
     else balade.current?.arreter()
     courantRef.current = i
     setCourant(i)
-    setEnMarche(false)
+    setTrajet(null)
     history.replaceState(null, '', i ? `#${LIEUX[i].slug}` : location.pathname)
     if (i < LIEUX.length - 1) new Image().src = `/lieux/${i + 1}.webp`
   }
@@ -43,8 +64,8 @@ export default function Lieux() {
     const sens = Math.sign(i - courantRef.current)
     const depart = Math.abs(i - courantRef.current) > 1 ? i - sens : courantRef.current
     destination.current = i
-    setEnMarche(true)
-    balade.current.demarrer(depart, i, () => montrer(i, true))
+    setTrajet([depart, i])
+    balade.current.demarrer(depart, i, () => montrer(i, true), suivre)
   }
 
   function passerLaMarche() {
@@ -78,7 +99,8 @@ export default function Lieux() {
 
   const lieu = LIEUX[courant]
   const dernier = LIEUX.length - 1
-  const invitation = OFFRES[lieu.slug]?.invitation ?? 'Découvrir ce lieu'
+  const inviter = (i: number) => OFFRES[LIEUX[i].slug]?.invitation ?? 'Découvrir ce lieu'
+  const invitation = inviter(courant)
 
   // L'indice « Voir le détail » suit le pointeur sur le décor.
   function suivrePointeur(e: React.MouseEvent<HTMLAnchorElement>) {
@@ -110,8 +132,8 @@ export default function Lieux() {
           </Link>
         )}
       </div>
-      {/* Le voile s'efface en fondu pendant la marche, et revient en fondu à l'arrivée. */}
-      <div className={`${s.voile} ${enMarche ? s.voileEteint : ''}`} />
+      {/* Le voile reste pendant la marche : les pancartes restent lisibles sur le décor. */}
+      <div className={s.voile} />
 
       <header className={s.entete} hidden={enMarche}>
         <Link href="/" aria-label="Reboot, revivre l’ouverture" className={s.marque}>
@@ -122,25 +144,40 @@ export default function Lieux() {
         </button>
       </header>
 
-      {!enMarche && (
-        <section key={courant} className={s.texte} aria-live="polite">
-          <p className={s.surtitre}>{lieu.surtitre}</p>
-          <h1>{lieu.titre}</h1>
-          <p className={s.phrase}>{lieu.texte}</p>
-          {typeof lieu.vers === 'number' ? (
-            <button className="bouton bouton-clair" onClick={() => aller(lieu.vers as number)}>
-              {lieu.action}
-            </button>
-          ) : (
-            <Link className="bouton bouton-clair" href={lieu.vers}>
-              {lieu.action}
-            </Link>
-          )}
-          <Link className={s.lienDetail} href={`/lieux/${lieu.slug}`}>
-            {invitation}
-          </Link>
-        </section>
-      )}
+      {/* Une pancarte au repos, deux pendant la marche (départ et arrivée). Chacune garde sa
+          clé d'un état à l'autre : celle du lieu d'arrivée reste en place, sans réapparaître.
+          Celle d'arrivée est cachée jusqu'à ce que la marche la place. */}
+      <div ref={pancartes} className={s.pancartes}>
+        {(trajet ?? [courant]).map((i) => {
+          const l = LIEUX[i]
+          return (
+            <div
+              key={i}
+              data-lieu={i}
+              className={`${s.pancarte} ${trajet && i === trajet[1] ? s.enAttente : ''}`}
+              inert={enMarche}
+            >
+              <section className={s.texte} aria-live="polite">
+                <p className={s.surtitre}>{l.surtitre}</p>
+                <h1>{l.titre}</h1>
+                <p className={s.phrase}>{l.texte}</p>
+                {typeof l.vers === 'number' ? (
+                  <button className="bouton bouton-clair" onClick={() => aller(l.vers as number)}>
+                    {l.action}
+                  </button>
+                ) : (
+                  <Link className="bouton bouton-clair" href={l.vers}>
+                    {l.action}
+                  </Link>
+                )}
+                <Link className={s.lienDetail} href={`/lieux/${l.slug}`}>
+                  {inviter(i)}
+                </Link>
+              </section>
+            </div>
+          )
+        })}
+      </div>
 
       <footer className={s.pied} hidden={enMarche}>
         <button onClick={() => aller(courant - 1)} disabled={courant === 0} aria-label="Lieu précédent">

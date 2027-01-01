@@ -39,8 +39,15 @@ const ZOOM = 0.05 // la caméra s'approche à peine au milieu du trajet
 const ease = (x: number) => x * x * (3 - 2 * x)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
+/**
+ * Appelé à chaque image de la marche : `position` va de `de` à `vers` (fractions comprises),
+ * `pas` est l'écart en pixels entre deux décors. Le décor du lieu i est décalé de
+ * (i − position) × pas : un élément décalé d'autant défile exactement avec lui.
+ */
+export type Suivre = (position: number, pas: number) => void
+
 export type Balade = {
-  demarrer(de: number, vers: number, fini: () => void): void
+  demarrer(de: number, vers: number, fini: () => void, suivre?: Suivre): void
   /** Efface la marche en fondu (fin normale). */
   estomper(): void
   /** Coupe la marche tout de suite. */
@@ -89,7 +96,7 @@ export function creerBalade(toile: HTMLCanvasElement): Balade {
     }, 320)
   }
 
-  async function demarrer(de: number, vers: number, fini: () => void) {
+  async function demarrer(de: number, vers: number, fini: () => void, suivre?: Suivre) {
     const course = ++ticket
     clearTimeout(minuterie)
     if (!ctx || de === vers) return fini()
@@ -191,6 +198,7 @@ export function creerBalade(toile: HTMLCanvasElement): Balade {
       const y0 = (h - hauteur) / 2
       const x0 = (w - largeur) / 2
       const pas = ECART * largeur
+      suivre?.(position, pas)
 
       decors.forEach((im, i) => {
         const x = x0 + (i - position) * pas

@@ -34,11 +34,29 @@
   inset: 0;
   pointer-events: none;
   background: linear-gradient(180deg, #15140fa0, #15140f5c 36%, transparent 58%, #10120e80);
-  transition: opacity 0.32s ease;
 }
 
-.voileEteint {
-  opacity: 0;
+/* Les pancartes : chacune couvre la scène sans bloquer les clics ; seul son texte est actif.
+   Le décalage de la marche est posé sur la pancarte, pas sur le texte, dont l'animation
+   d'apparition fixe déjà le transform. */
+.pancartes {
+  display: contents;
+}
+
+.pancarte {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.pancarte .texte {
+  pointer-events: auto;
+}
+
+.enAttente {
+  visibility: hidden;
 }
 
 .entete,
