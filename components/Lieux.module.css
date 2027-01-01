@@ -2,7 +2,8 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: var(--scene);
+  /* --fond : couleur du lieu affiché, posée par la page (voir lib/lieux.ts). */
+  background: var(--fond, var(--scene));
   color: #fffcf7;
 }
 
@@ -297,7 +298,7 @@
     top: 40%;
   }
   .voile {
-    background: linear-gradient(180deg, transparent 38%, var(--scene) 40%, transparent 52%, transparent 80%, #10120e99);
+    background: linear-gradient(180deg, transparent 38%, var(--fond, var(--scene)) 40%, transparent 52%, transparent 80%, #10120e99);
   }
   .texte {
     top: 9%;
@@ -315,6 +316,36 @@
   .pied > button {
     font-size: 22px;
     min-width: 44px;
+  }
+}
+
+/* Voiles teintés par la couleur du lieu. Pour le voile posé sur la photo, la couleur est
+   mélangée à un peu de sombre : sur les photos claires, le texte reste aussi lisible qu'avant.
+   Les navigateurs qui ne savent pas mélanger les couleurs gardent les voiles sombres ci-dessus. */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .page {
+    --voile: color-mix(in srgb, var(--fond, var(--scene)) 40%, #15140f);
+  }
+  .voile {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--voile) 80%, transparent),
+      color-mix(in srgb, var(--voile) 56%, transparent) 36%,
+      transparent 58%,
+      color-mix(in srgb, var(--voile) 50%, transparent)
+    );
+  }
+  @media (max-aspect-ratio: 4/5) {
+    .voile {
+      background: linear-gradient(
+        180deg,
+        transparent 38%,
+        var(--fond, var(--scene)) 40%,
+        transparent 52%,
+        transparent 80%,
+        color-mix(in srgb, var(--voile) 60%, transparent)
+      );
+    }
   }
 }
 

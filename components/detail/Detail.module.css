@@ -46,7 +46,8 @@
   position: relative;
   height: clamp(540px, 92svh, 900px);
   overflow: hidden;
-  background: var(--scene);
+  /* --fond : couleur du lieu, posée par la page (voir lib/lieux.ts). */
+  background: var(--fond, var(--scene));
   color: #fffcf7;
 }
 
@@ -564,7 +565,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: var(--scene);
+  background: var(--fond, var(--scene));
   color: #fffcf7;
   text-align: center;
 }
@@ -855,5 +856,25 @@
   }
   .pied {
     padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Voiles de la photo teintés par la couleur du lieu, mélangée à un peu de sombre pour garder
+   le texte lisible. Les navigateurs qui ne savent pas mélanger les couleurs gardent les voiles sombres. */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  .page {
+    --voile: color-mix(in srgb, var(--fond, var(--scene)) 60%, #15140f);
+  }
+  .heroVoile {
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--voile) 60%, transparent), transparent 22%),
+      linear-gradient(0deg, color-mix(in srgb, var(--voile) 85%, transparent) 0%, color-mix(in srgb, var(--voile) 50%, transparent) 30%, transparent 62%);
+  }
+  @media (max-width: 600px) {
+    .heroVoile {
+      background:
+        linear-gradient(180deg, color-mix(in srgb, var(--voile) 65%, transparent), transparent 24%),
+        linear-gradient(0deg, color-mix(in srgb, var(--voile) 90%, transparent) 0%, color-mix(in srgb, var(--voile) 65%, transparent) 38%, transparent 70%);
+    }
   }
 }

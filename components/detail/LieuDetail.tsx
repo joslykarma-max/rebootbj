@@ -2,6 +2,7 @@
 // puis l'action adaptée (commander, offrir, être prévenu) et les lieux voisins.
 // Composant serveur : seule la barre d'action du bas a besoin du navigateur.
 
+import type { CSSProperties } from 'react'
 import Link from 'next/link'
 import { LIEUX } from '@/lib/lieux'
 import { EDITION, OFFRES, type Bloc, type Lien } from '@/lib/offres'
@@ -20,7 +21,7 @@ export default function LieuDetail({ index }: { index: number }) {
   const retour = index ? `/lieux#${lieu.slug}` : '/lieux'
 
   return (
-    <div className={s.page}>
+    <div className={s.page} style={{ '--fond': lieu.fond } as CSSProperties}>
       <header className={s.entete}>
         <Link href="/lieux" className={s.marque} aria-label="Reboot, retour à la Maison">
           <Logo />
@@ -43,7 +44,7 @@ export default function LieuDetail({ index }: { index: number }) {
           />
           <div className={s.heroVoile} />
           <div className={s.heroTexte}>
-            <p className={s.surtitre}>{lieu.surtitre}</p>
+            {lieu.surtitre && <p className={s.surtitre}>{lieu.surtitre}</p>}
             <h1>{lieu.titre}</h1>
             <p className={s.phrase}>{lieu.texte}</p>
             <Actions action={offre.action} secondaire={offre.actionSecondaire} clair />
@@ -70,7 +71,7 @@ export default function LieuDetail({ index }: { index: number }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={s.finImage} src={`/lieux/${index}.webp`} alt="" width={LARGEUR} height={HAUTEUR} loading="lazy" />
           <div className={s.finTexte}>
-            <p className={s.surtitre}>{lieu.surtitre}</p>
+            {lieu.surtitre && <p className={s.surtitre}>{lieu.surtitre}</p>}
             <h2>{lieu.texte}</h2>
             <Actions action={offre.action} secondaire={offre.actionSecondaire} clair />
           </div>
@@ -200,7 +201,7 @@ function VueBloc({ bloc, action }: { bloc: Bloc; action: Lien }) {
                   <Link href={l.href ?? `/lieux/${l.slug}`} className={s.carte}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={`/lieux/${i}.webp`} alt="" width={LARGEUR} height={HAUTEUR} loading="lazy" />
-                    <span className={s.carteSurtitre}>{cible.surtitre}</span>
+                    {cible.surtitre && <span className={s.carteSurtitre}>{cible.surtitre}</span>}
                     <span className={s.carteTitre}>{cible.titre}</span>
                     <span className={s.carteTexte}>{cible.texte}</span>
                     <span className={s.carteLien}>

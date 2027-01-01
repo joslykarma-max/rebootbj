@@ -17,7 +17,7 @@ const figtree = Figtree({
 })
 
 const description =
-  'À Cotonou, Reboot imagine des moments à part : un soir à deux, quelques heures au fil de l’eau, une grande table à partager, ou un moment à offrir.'
+  'Reboot imagine des moments à part : un soir à deux, quelques heures au fil de l’eau, une grande table à partager, ou un moment à offrir.'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://rebootbj.com'),
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     siteName: 'Reboot',
     title: 'Reboot · Un moment à part, imaginé pour vous',
     description,
-    images: [{ url: '/og.jpg', width: 1198, height: 630, alt: 'La Maison Reboot à Cotonou' }],
+    images: [{ url: '/og.jpg', width: 1198, height: 630, alt: 'La Maison Reboot' }],
   },
 }
 

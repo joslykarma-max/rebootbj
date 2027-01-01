@@ -63,7 +63,7 @@ export const OFFRES: Record<string, Offre> = {
   maison: {
     invitation: 'Découvrir la Maison',
     accroche:
-      'Reboot est une maison de moments, à Cotonou. Vous nous dites ce que vous avez envie de vivre ; nous l’imaginons, nous le préparons et nous le faisons exister. Pour vous, à deux, entre amis, ou pour quelqu’un que vous aimez.',
+      'Reboot est une maison de moments. Vous nous dites ce que vous avez envie de vivre ; nous l’imaginons, nous le préparons et nous le faisons exister. Pour vous, à deux, entre amis, ou pour quelqu’un que vous aimez.',
     reperes: [
       { libelle: 'Où', valeur: 'Cotonou et ses environs' },
       { libelle: 'Pour qui', valeur: 'Seul, à deux ou en groupe' },

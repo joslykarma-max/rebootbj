@@ -4,7 +4,7 @@ import { EXPERIENCES, type Experience } from '@/lib/demandes'
 
 export const metadata: Metadata = {
   title: 'Offrir un Reboot',
-  description: 'Offrez un moment à part à Cotonou : un soir à deux, quelques heures au fil de l’eau, ou un moment à composer ensemble.',
+  description: 'Offrez un moment à part : un soir à deux, quelques heures au fil de l’eau, ou un moment à composer ensemble.',
 }
 
 // `?experience=soir-a-deux` présélectionne le moment à offrir (liens « L’offrir » des pages détail).

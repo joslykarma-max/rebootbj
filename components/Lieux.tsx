@@ -4,12 +4,14 @@
 // Le texte de chaque lieu (titre, phrase, bouton) est une pancarte plantée dans le décor :
 // pendant la marche, le personnage dépasse celle du départ, qui sort de l'écran au rythme
 // du décor, et celle du lieu suivant arrive de l'autre côté.
+// Chaque lieu a sa couleur de fond (--fond) ; pendant la marche, elle passe progressivement
+// de celle du départ à celle de l'arrivée.
 
 import Link from 'next/link'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { preload } from 'react-dom'
 import { creerBalade, type Balade } from '@/lib/balade'
-import { LIEUX, ONGLETS } from '@/lib/lieux'
+import { fondA, LIEUX, ONGLETS } from '@/lib/lieux'
 import { OFFRES } from '@/lib/offres'
 import { Logo } from './Logo'
 import s from './Lieux.module.css'
@@ -29,9 +31,12 @@ export default function Lieux() {
   const menu = useRef<HTMLDialogElement>(null)
   const indice = useRef<HTMLSpanElement>(null)
   const pancartes = useRef<HTMLDivElement>(null)
+  const page = useRef<HTMLElement>(null)
 
-  // Décale chaque pancarte comme le décor de son lieu (appelé à chaque image de la marche).
+  // Décale chaque pancarte comme le décor de son lieu et fait glisser la couleur de fond
+  // (appelé à chaque image de la marche).
   function suivre(position: number, pas: number) {
+    page.current?.style.setProperty('--fond', fondA(position))
     pancartes.current?.querySelectorAll<HTMLElement>('[data-lieu]').forEach((el) => {
       el.style.transform = `translate3d(${((Number(el.dataset.lieu) - position) * pas).toFixed(1)}px, 0, 0)`
       el.style.visibility = 'visible'
@@ -41,6 +46,7 @@ export default function Lieux() {
   // Arrivée (ou marche passée) : la pancarte du lieu reprend sa place, avant l'affichage.
   useLayoutEffect(() => {
     if (trajet) return
+    page.current?.style.setProperty('--fond', LIEUX[courantRef.current].fond)
     pancartes.current?.querySelectorAll<HTMLElement>('[data-lieu]').forEach((el) => {
       el.style.transform = ''
       el.style.visibility = ''
@@ -116,7 +122,7 @@ export default function Lieux() {
   }
 
   return (
-    <main className={s.page}>
+    <main ref={page} className={s.page} style={{ '--fond': lieu.fond } as CSSProperties}>
       <div className={s.cadre}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={s.scene} src={`/lieux/${courant}.webp`} alt={lieu.decor} />
@@ -162,7 +168,7 @@ export default function Lieux() {
               inert={enMarche}
             >
               <section className={s.texte} aria-live="polite">
-                <p className={s.surtitre}>{l.surtitre}</p>
+                {l.surtitre && <p className={s.surtitre}>{l.surtitre}</p>}
                 <h1>{l.titre}</h1>
                 <p className={s.phrase}>{l.texte}</p>
                 {typeof l.vers === 'number' ? (
