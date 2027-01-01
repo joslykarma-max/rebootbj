@@ -39,6 +39,20 @@ const ZOOM = 0.05 // la caméra s'approche à peine au milieu du trajet
 const ease = (x: number) => x * x * (3 - 2 * x)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 
+// Attend qu'une image soit téléchargée ; échoue seulement si elle est introuvable.
+// decode() sert à éviter une saccade au premier dessin : certains Safari le refusent sur une
+// image pourtant chargée (mémoire chargée), ce qui ne doit pas annuler la marche.
+async function prete(im: HTMLImageElement) {
+  if (!im.complete) {
+    await new Promise<void>((ok) => {
+      im.addEventListener('load', () => ok(), { once: true })
+      im.addEventListener('error', () => ok(), { once: true })
+    })
+  }
+  if (!im.naturalWidth) throw new Error(`image introuvable : ${im.src}`)
+  await im.decode().catch(() => {})
+}
+
 /**
  * Appelé à chaque image de la marche : `position` va de `de` à `vers` (fractions comprises),
  * `pas` est l'écart en pixels entre deux décors. Le décor du lieu i est décalé de
@@ -106,7 +120,7 @@ export function creerBalade(toile: HTMLCanvasElement): Balade {
     try {
       const arrivee = new Image()
       arrivee.src = photos[vers]
-      await Promise.all([pantin.decode(), arrivee.decode(), ...decors.slice(Math.max(0, bas - 1), haut + 2).map((im) => im.decode())])
+      await Promise.all([prete(pantin), prete(arrivee), ...decors.slice(Math.max(0, bas - 1), haut + 2).map(prete)])
     } catch {
       if (course === ticket) fini()
       return

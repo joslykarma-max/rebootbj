@@ -17,7 +17,7 @@ import s from './Lieux.module.css'
 export default function Lieux() {
   // Les poses du personnage (la plus grosse image de la marche) : annoncées dans l'en-tête
   // de la page, elles se téléchargent dès son arrivée, sans attendre le JavaScript.
-  preload('/balade/marche.webp', { as: 'image', fetchPriority: 'low' })
+  preload('/balade/marche.webp', { as: 'image' })
   const [courant, setCourant] = useState(0)
   // Pendant une marche : [lieu de départ, lieu d'arrivée].
   const [trajet, setTrajet] = useState<[number, number] | null>(null)
