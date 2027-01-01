@@ -28,6 +28,33 @@ export type Bloc =
   /** Questions fréquentes, dépliables. */
   | { type: 'faq'; titre: string; questions: { q: string; r: string }[] }
 
+/** Un moment d'une page en scènes : une heure sur le fil du soir, une image, une phrase. */
+export type Scene = {
+  /** Repère sur le fil, par exemple « 19 h 30 ». */
+  heure: string
+  moment: string
+  phrase: string
+  /** Ce que la Maison prépare pour ce moment. */
+  prepare: { titre: string; texte: string }
+  /** Image verticale (3:4) dans public/experiences/<slug>/. */
+  image: string
+  alt: string
+}
+
+/**
+ * Une page qu'on traverse au lieu de la lire : l'ouverture, les scènes, puis la carte à composer.
+ * `ciel` donne la couleur de chaque écran, dans cet ordre (ouverture, scènes, carte) :
+ * assez foncée pour le texte clair.
+ */
+export type Recit = {
+  scenes: Scene[]
+  ciel: string[]
+  /** Repères du fil pour l'ouverture et la carte. */
+  debut: string
+  fin: string
+  carte: { titre: string; note?: string }
+}
+
 /** `court` : libellé plus bref, pour la barre du bas et les cartes étroites (sinon `libelle`). */
 export type Lien = { libelle: string; href: string; court?: string }
 
@@ -38,6 +65,9 @@ export type Offre = {
   accroche: string
   reperes: Repere[]
   blocs: Bloc[]
+  /** Si présent, la page se traverse en scènes (components/detail/Recit.tsx) ; les blocs
+   *  « pastilles » et « faq » servent alors à la carte de fin. */
+  recit?: Recit
   action: Lien
   actionSecondaire?: Lien
 }
@@ -112,27 +142,6 @@ export const OFFRES: Record<string, Offre> = {
     ],
     blocs: [
       {
-        type: 'inclus',
-        titre: 'Ce que nous préparons',
-        items: [
-          { titre: 'Le lieu', texte: 'Un intérieur calme, choisi ou aménagé pour l’occasion.' },
-          { titre: 'La table', texte: 'Dressée pour deux, avec un menu composé selon vos goûts.' },
-          { titre: 'L’ambiance', texte: 'La lumière, la musique et les fleurs accordées à votre histoire.' },
-          { titre: 'Le fil du soir', texte: 'Une attention, un mot, une surprise : vous nous le confiez, nous l’orchestrons.' },
-        ],
-      },
-      {
-        type: 'deroule',
-        titre: 'Le déroulé d’un soir',
-        note: 'Chaque soirée est composée avec vous : ce déroulé n’est qu’un exemple.',
-        etapes: [
-          { moment: 'L’arrivée', texte: 'On vous accueille, le lieu est prêt, la lumière baisse.' },
-          { moment: 'L’apéritif', texte: 'Un premier verre, le temps de poser la journée.' },
-          { moment: 'Le dîner', texte: 'Les plats arrivent à votre rythme, sans que personne ne s’impose.' },
-          { moment: 'Votre moment', texte: 'La surprise, le mot lu à voix haute, la chanson : ce que vous avez imaginé.' },
-        ],
-      },
-      {
         type: 'pastilles',
         titre: 'Des idées pour la composer',
         aide: 'Dites-nous ce qui vous ressemble, nous voyons ce qui est possible.',
@@ -166,6 +175,49 @@ export const OFFRES: Record<string, Offre> = {
         ],
       },
     ],
+    recit: {
+      debut: 'Avant',
+      fin: 'À vous',
+      ciel: ['#6a3322', '#5e2b23', '#532429', '#4a1d24', '#351722', '#2a121c'],
+      scenes: [
+        {
+          heure: '19 h',
+          moment: 'L’arrivée',
+          phrase: 'On vous accueille. Le lieu est prêt, la lumière baisse.',
+          prepare: { titre: 'Le lieu', texte: 'Un intérieur calme, choisi ou aménagé pour l’occasion.' },
+          image: '/experiences/soir-a-deux/arrivee.webp',
+          alt: 'Une porte en bois entrouverte, un chemin de bougies et de fleurs de frangipanier qui mène à l’intérieur.',
+        },
+        {
+          heure: '19 h 30',
+          moment: 'L’apéritif',
+          phrase: 'Un premier verre, le temps de poser la journée.',
+          prepare: { titre: 'L’ambiance', texte: 'La lumière, la musique et les fleurs, accordées à votre histoire.' },
+          image: '/experiences/soir-a-deux/aperitif.webp',
+          alt: 'Deux verres et quelques bouchées sur un muret, face à la mer au coucher du soleil.',
+        },
+        {
+          heure: '20 h 30',
+          moment: 'Le dîner',
+          phrase: 'Les plats arrivent à votre rythme, sans que personne ne s’impose.',
+          prepare: { titre: 'La table', texte: 'Dressée pour deux, avec un menu composé selon vos goûts.' },
+          image: '/experiences/soir-a-deux/diner.webp',
+          alt: 'Une table dressée pour deux, bougies allumées et bouquet de bougainvilliers, la mer de nuit derrière.',
+        },
+        {
+          heure: '22 h',
+          moment: 'Votre moment',
+          phrase: 'La surprise, le mot lu à voix haute, la chanson : ce que vous avez imaginé.',
+          prepare: { titre: 'Le fil du soir', texte: 'Une attention, un mot, une surprise : vous nous le confiez, nous l’orchestrons.' },
+          image: '/experiences/soir-a-deux/moment.webp',
+          alt: 'Une carte pliée contre un petit cadeau, une bougie, et une guitare près de la fenêtre ouverte sur la mer.',
+        },
+      ],
+      carte: {
+        titre: 'La carte du soir',
+        note: 'Chaque soirée est composée avec vous : ce déroulé n’est qu’un exemple.',
+      },
+    },
     action: { libelle: 'Imaginer mon moment à deux', href: '/commander?experience=soir-a-deux' },
     actionSecondaire: { libelle: 'L’offrir', href: '/offrir?experience=soir-a-deux' },
   },

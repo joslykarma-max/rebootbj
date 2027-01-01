@@ -7,8 +7,9 @@ export const metadata: Metadata = {
   description: 'Racontez-nous votre envie : nous imaginons votre moment à part et revenons vers vous avec un devis.',
 }
 
-export default async function PageCommander({ searchParams }: { searchParams: Promise<{ experience?: string }> }) {
-  const { experience } = await searchParams
+export default async function PageCommander({ searchParams }: { searchParams: Promise<{ experience?: string; envie?: string }> }) {
+  const { experience, envie } = await searchParams
   const initiale = experience && experience in EXPERIENCES ? (experience as Experience) : undefined
-  return <Commande key={initiale ?? 'libre'} experienceInitiale={initiale} />
+  // `envie` : les idées cochées sur la carte d'une expérience, reprises dans le premier champ.
+  return <Commande key={initiale ?? 'libre'} experienceInitiale={initiale} envieInitiale={envie?.slice(0, 400)} />
 }

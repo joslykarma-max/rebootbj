@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import LieuDetail from '@/components/detail/LieuDetail'
+import { Recit } from '@/components/detail/Recit'
 import { LIEUX } from '@/lib/lieux'
 import { OFFRES } from '@/lib/offres'
 
@@ -47,5 +48,29 @@ export default async function PageLieu({ params }: Props) {
   const { slug } = await params
   const i = LIEUX.findIndex((l) => l.slug === slug)
   if (i < 0 || !OFFRES[slug]) notFound()
-  return <LieuDetail index={i} />
+  const offre = OFFRES[slug]
+  if (!offre.recit) return <LieuDetail index={i} />
+
+  // Une page en scènes : la carte de fin reprend les idées et les questions de l'offre.
+  const lieu = LIEUX[i]
+  const suivant = LIEUX[i + 1]
+  const pastilles = offre.blocs.find((b) => b.type === 'pastilles')
+  const faq = offre.blocs.find((b) => b.type === 'faq')
+  return (
+    <Recit
+      titre={lieu.titre}
+      surtitre={lieu.surtitre}
+      phrase={lieu.texte}
+      image={`/lieux/${i}.webp`}
+      decor={lieu.decor}
+      retour={i ? `/lieux#${lieu.slug}` : '/lieux'}
+      recit={offre.recit}
+      idees={pastilles ? { aide: pastilles.aide, items: pastilles.items } : null}
+      faq={faq ? faq.questions : []}
+      reperes={offre.reperes}
+      action={offre.action}
+      secondaire={offre.actionSecondaire}
+      suivant={suivant && OFFRES[suivant.slug] ? { titre: suivant.titre, href: `/lieux/${suivant.slug}` } : undefined}
+    />
+  )
 }

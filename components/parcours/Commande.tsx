@@ -21,10 +21,16 @@ function aujourdhui() {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
 }
 
-export default function Commande({ experienceInitiale }: { experienceInitiale?: Experience }) {
+export default function Commande({
+  experienceInitiale,
+  envieInitiale,
+}: {
+  experienceInitiale?: Experience
+  envieInitiale?: string
+}) {
   const [etape, setEtape] = useState(0)
   const [experience, setExperience] = useState<Experience | undefined>(experienceInitiale)
-  const [envie, setEnvie] = useState('')
+  const [envie, setEnvie] = useState(envieInitiale ?? '')
   const [personnes, setPersonnes] = useState(2)
   const [date, setDate] = useState('')
   const [flexible, setFlexible] = useState(false)
