@@ -18,6 +18,19 @@ const DUREE_APPUI = 2200
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 const ease = (x: number) => x * x * (3 - 2 * x)
 
+// Sur téléphone, un appui long ouvre sinon la loupe, la sélection ou le menu
+// « Copier / Rechercher » au lieu de faire fleurir. Les pointer events restent actifs.
+const sansMenu = (e: Event) => e.preventDefault()
+const tactile = (el: HTMLElement | null) => {
+  if (!el) return
+  el.addEventListener('touchstart', sansMenu, { passive: false })
+  el.addEventListener('contextmenu', sansMenu)
+  return () => {
+    el.removeEventListener('touchstart', sansMenu)
+    el.removeEventListener('contextmenu', sansMenu)
+  }
+}
+
 export default function Ouverture() {
   const router = useRouter()
   const [phase, setPhase] = useState<Phase>('marche')
@@ -42,7 +55,7 @@ export default function Ouverture() {
     const poser = () => {
       if (phaseRef.current === 'marche' || phaseRef.current === 'bloque') changer('pause')
     }
-    if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!v || v.ended || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       poser()
       return
     }
@@ -51,7 +64,17 @@ export default function Ouverture() {
     v.play().catch(() => {
       if (phaseRef.current === 'marche') changer('bloque')
     })
+    // Réseau lent : on ne fait pas attendre le visiteur devant une image fixe.
+    const siToujoursEnMarche = () => {
+      if (phaseRef.current === 'marche') changer('pause')
+    }
+    const pasDemarree = setTimeout(() => {
+      if (v.currentTime === 0) siToujoursEnMarche()
+    }, 6000)
+    const tropLongue = setTimeout(siToujoursEnMarche, 16000)
     return () => {
+      clearTimeout(pasDemarree)
+      clearTimeout(tropLongue)
       v.removeEventListener('ended', poser)
       v.removeEventListener('error', poser)
     }
@@ -203,8 +226,10 @@ export default function Ouverture() {
     cv.addEventListener('pointermove', mouvement)
     cv.addEventListener('pointerleave', retirer)
     addEventListener('blur', lacher)
+    const sansTactile = tactile(cv)
 
     return () => {
+      sansTactile?.()
       cancelAnimationFrame(raf)
       removeEventListener('resize', redim)
       removeEventListener('blur', lacher)
@@ -225,6 +250,7 @@ export default function Ouverture() {
           ref={video}
           className={s.scene}
           muted
+          autoPlay
           playsInline
           preload="auto"
           poster="/ouverture/ouverture.jpg"
@@ -260,6 +286,7 @@ export default function Ouverture() {
         <section className={s.intro}>
           <h1>Prenez une pause</h1>
           <button
+            ref={tactile}
             className={s.geste}
             onPointerDown={(e) => {
               if (e.button !== 0) return

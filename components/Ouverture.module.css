@@ -3,6 +3,12 @@
   inset: 0;
   overflow: hidden;
   background: #fff;
+  /* Sur téléphone, l'appui long sert à faire fleurir : pas de sélection de texte,
+     pas de menu « Copier / Rechercher ». */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* La vidéo, l'image de pose et la silhouette partagent exactement le même cadre. */
@@ -123,6 +129,17 @@
   }
   to {
     opacity: 1;
+  }
+}
+
+/* Téléphone tenu droit : la scène (en paysage) est recadrée au centre au lieu d'être
+   réduite à la largeur de l'écran, pour que le personnage reste grand. */
+@media (max-aspect-ratio: 1/1) {
+  .scene,
+  .silhouette {
+    top: 45%;
+    height: 70%;
+    object-fit: cover;
   }
 }
 
