@@ -7,6 +7,7 @@
 
 import Link from 'next/link'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { preload } from 'react-dom'
 import { creerBalade, type Balade } from '@/lib/balade'
 import { LIEUX, ONGLETS } from '@/lib/lieux'
 import { OFFRES } from '@/lib/offres'
@@ -14,6 +15,9 @@ import { Logo } from './Logo'
 import s from './Lieux.module.css'
 
 export default function Lieux() {
+  // Les poses du personnage (la plus grosse image de la marche) : annoncées dans l'en-tête
+  // de la page, elles se téléchargent dès son arrivée, sans attendre le JavaScript.
+  preload('/balade/marche.webp', { as: 'image', fetchPriority: 'low' })
   const [courant, setCourant] = useState(0)
   // Pendant une marche : [lieu de départ, lieu d'arrivée].
   const [trajet, setTrajet] = useState<[number, number] | null>(null)

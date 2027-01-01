@@ -80,6 +80,15 @@ export default function Ouverture() {
     }
   }, [router])
 
+  // Pendant la pause (vidéo finie), on charge déjà la première marche de /lieux :
+  // les poses du personnage, les décors de la Maison à « Un soir à deux », la photo d'arrivée.
+  useEffect(() => {
+    if (phase !== 'pause') return
+    for (const src of ['/balade/marche.webp', '/balade/0.webp', '/balade/1.webp', '/balade/2.webp', '/lieux/1.webp']) {
+      new Image().src = src
+    }
+  }, [phase])
+
   // Le jardin, dessiné sur la toile.
   useEffect(() => {
     const cv = toile.current
