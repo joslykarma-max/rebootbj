@@ -207,15 +207,15 @@ export const OFFRES: Record<string, Offre> = {
         {
           heure: '22 h',
           moment: 'Votre moment',
-          phrase: 'La surprise, le mot lu à voix haute, la chanson : ce que vous avez imaginé.',
-          prepare: { titre: 'Le fil du soir', texte: 'Une attention, un mot, une surprise : vous nous le confiez, nous l’orchestrons.' },
+          phrase: 'La surprise, le mot lu à voix haute, la chanson : ce que vous avez imaginé.',
+          prepare: { titre: 'Le fil du soir', texte: 'Une attention, un mot, une surprise : vous nous le confiez, nous l’orchestrons.' },
           image: '/experiences/soir-a-deux/moment.webp',
           alt: 'Une carte pliée contre un petit cadeau, une bougie, et une guitare près de la fenêtre ouverte sur la mer.',
         },
       ],
       carte: {
         titre: 'La carte du soir',
-        note: 'Chaque soirée est composée avec vous : ce déroulé n’est qu’un exemple.',
+        note: 'Chaque soirée est composée avec vous : ce déroulé n’est qu’un exemple.',
       },
     },
     action: { libelle: 'Imaginer mon moment à deux', href: '/commander?experience=soir-a-deux' },

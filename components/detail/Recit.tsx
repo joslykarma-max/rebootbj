@@ -218,7 +218,7 @@ export function Recit(p: RecitProps) {
             <p className={s.carteAide} aria-live="polite">
               {choisies.length
                 ? `${choisies.length} idée${choisies.length > 1 ? 's' : ''} reprise${choisies.length > 1 ? 's' : ''} dans votre demande.`
-                : 'Cochez des idées : elles seront reprises dans votre demande.'}
+                : 'Cochez des idées\u00a0: elles seront reprises dans votre demande.'}
             </p>
 
             {p.faq.length > 0 && (
@@ -238,7 +238,7 @@ export function Recit(p: RecitProps) {
 
           {p.suivant && (
             <Link className={s.suivant} href={p.suivant.href}>
-              Lieu suivant : {p.suivant.titre} <span aria-hidden="true">→</span>
+              Lieu suivant&nbsp;: {p.suivant.titre} <span aria-hidden="true">→</span>
             </Link>
           )}
         </section>

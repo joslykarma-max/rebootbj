@@ -1,3 +1,10 @@
+/* Déclarée comme couleur pour que le ciel change en douceur (fond et fil du bas ensemble). */
+@property --ciel {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #4a1d24;
+}
+
 /* Une expérience en scènes (components/detail/Recit.tsx).
    Le ciel (--ciel) fonce à mesure que la soirée avance ; --avance va de 0 à 1 le long du fil.
    L'orange est celui du logo ; éclairci pour le texte, il reste lisible sur tous les ciels. */
@@ -15,7 +22,7 @@
   overflow: hidden;
   background: var(--ciel);
   color: #fffcf7;
-  transition: background-color 1.4s var(--ease);
+  transition: --ciel 1.4s var(--ease);
   overscroll-behavior: none;
 }
 
@@ -291,10 +298,10 @@
 .carteReperes {
   margin: 6px 0 20px;
   text-align: center;
-  font-size: 11.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
+  line-height: 1.45;
   color: #6d5552;
+  text-wrap: balance;
 }
 .idees {
   margin: 0;
@@ -514,7 +521,8 @@
 /* Téléphone, ou écran plus haut que large : l'arche en haut, le texte dessous, centré. */
 @media (max-width: 760px), (max-aspect-ratio: 4/5) {
   .entete {
-    padding: 16px 20px;
+    padding: 16px 20px 22px;
+    background: linear-gradient(to bottom, var(--ciel) 68%, transparent);
   }
   .ecran {
     display: flex;
@@ -566,6 +574,7 @@
   .ecran:last-child {
     justify-content: flex-start;
     gap: 22px;
+    padding-bottom: 120px;
   }
   .texteCarte h2 {
     font-size: 34px;
@@ -593,7 +602,8 @@
   }
   .fil {
     gap: 8px;
-    padding: 0 16px 20px;
+    padding: 22px 16px 20px;
+    background: linear-gradient(to top, var(--ciel) 72%, transparent);
   }
   .fleche {
     width: 40px;
