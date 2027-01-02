@@ -137,7 +137,7 @@ export function ChampsContact({
         autoComplete="name"
         maxLength={120}
       />
-      <p className={s.sousTitre}>Comment préférez-vous qu’on vous réponde ?</p>
+      <p className={s.sousTitre}>Comment préférez-vous qu’on vous réponde ?</p>
       <Choix
         legende="Moyen de contact"
         options={(Object.keys(CANAUX) as Canal[]).map((c) => ({ valeur: c, libelle: CANAUX[c] }))}

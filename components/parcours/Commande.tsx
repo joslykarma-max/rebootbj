@@ -24,9 +24,11 @@ function aujourdhui() {
 export default function Commande({
   experienceInitiale,
   envieInitiale,
+  budgetInitial,
 }: {
   experienceInitiale?: Experience
   envieInitiale?: string
+  budgetInitial?: string
 }) {
   const [etape, setEtape] = useState(0)
   const [experience, setExperience] = useState<Experience | undefined>(experienceInitiale)
@@ -34,12 +36,13 @@ export default function Commande({
   const [personnes, setPersonnes] = useState(2)
   const [date, setDate] = useState('')
   const [flexible, setFlexible] = useState(false)
-  const [budget, setBudget] = useState<string>()
+  const [budget, setBudget] = useState<string | undefined>(budgetInitial)
   const [contact, setContact] = useState<Coordonnees>({ nom: '', canal: 'whatsapp', telephone: '', email: '' })
 
   const etapes: Etape[] = [
     {
-      titre: 'Qu’avez-vous envie de vivre ?',
+      titre: 'Qu’avez-vous envie de vivre ?',
+      court: 'Envie',
       contenu: (
         <>
           <Choix legende="Expérience" grand options={OPTIONS_EXPERIENCE} valeur={experience} onChange={setExperience} />
@@ -60,11 +63,13 @@ export default function Commande({
             : null,
     },
     {
-      titre: 'Vous serez combien ?',
+      titre: 'Vous serez combien ?',
+      court: 'Nombre',
       contenu: <Compteur valeur={personnes} onChange={setPersonnes} />,
     },
     {
-      titre: 'Quand aimeriez-vous le vivre ?',
+      titre: 'Quand aimeriez-vous le vivre ?',
+      court: 'Date',
       aide: 'Une date approximative suffit, on confirmera la disponibilité avec vous.',
       contenu: (
         <>
@@ -81,18 +86,21 @@ export default function Commande({
       verifier: () => (!date && !flexible ? 'Choisissez une date, ou indiquez que vous êtes flexible.' : null),
     },
     {
-      titre: 'Quel budget envisagez-vous ?',
+      titre: 'Quel budget envisagez-vous ?',
+      court: 'Budget',
       aide: 'C’est indicatif : il nous aide à vous proposer le bon moment.',
       contenu: <Choix legende="Budget indicatif" options={BUDGETS} valeur={budget} onChange={setBudget} />,
       verifier: () => (!budget ? 'Choisissez une fourchette, ou « À définir ensemble ».' : null),
     },
     {
-      titre: 'Comment vous joindre ?',
+      titre: 'Comment vous joindre ?',
+      court: 'Contact',
       contenu: <ChampsContact valeur={contact} onChange={setContact} />,
       verifier: () => verifierContact(contact),
     },
     {
       titre: 'Votre demande',
+      court: 'Récapitulatif',
       aide: 'Relisez avant d’envoyer. Nous revenons vers vous avec un devis et la disponibilité.',
       contenu: (
         <Recap
@@ -113,7 +121,7 @@ export default function Commande({
 
   return (
     <Parcours
-      decor={3}
+      decor={experienceInitiale === 'soir-a-deux' ? 1 : experienceInitiale === 'au-fil-de-l-eau' ? 2 : 3}
       surtitre="Commander mon Reboot"
       retourHref={experienceInitiale ? `/lieux#${experienceInitiale}` : '/lieux#atelier'}
       etapes={etapes}

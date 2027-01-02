@@ -1,16 +1,23 @@
 'use client'
 
-// Une expérience qu'on traverse au lieu de la lire : l'ouverture, un écran par moment du soir,
+// Un lieu qu'on traverse au lieu de le lire : l'ouverture, un écran par moment,
 // puis la carte à composer. On avance en touchant, en glissant, à la molette ou au clavier ;
-// le fil du bas montre l'heure, et le ciel de la page fonce à mesure que la soirée avance.
+// le fil du bas montre où l'on en est, et le ciel de la page change à chaque moment.
 // Tous les écrans sont dans la page (lisibles par les moteurs de recherche) ;
 // seul l'écran courant est actif, les autres sont inertes.
 
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type TouchEvent, type WheelEvent } from 'react'
-import type { Lien, Recit as DonneesRecit, Repere } from '@/lib/offres'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type TouchEvent, type WheelEvent } from 'react'
+import type { ContenuCarte, EDITION, Lien, Recit as DonneesRecit, Repere } from '@/lib/offres'
 import { Logo } from '../Logo'
 import s from './Recit.module.css'
+
+/** La carte de fin, telle que la page la prépare : liens et édition déjà résolus. */
+export type ContenuVue =
+  | Exclude<ContenuCarte, { type: 'liens' } | { type: 'edition' }>
+  | { type: 'liens'; aide: string; liens: { titre: string; texte: string; image: string; href: string }[] }
+  | { type: 'edition'; edition: typeof EDITION }
+export type CarteVue = { titre: string; accroche: string; note?: string; contenu: ContenuVue[] }
 
 export type RecitProps = {
   titre: string
@@ -21,30 +28,31 @@ export type RecitProps = {
   decor: string
   retour: string
   recit: DonneesRecit
-  idees: { aide?: string; items: readonly string[] } | null
+  carte: CarteVue
   faq: { q: string; r: string }[]
   reperes: Repere[]
   action: Lien
   secondaire?: Lien
-  suivant?: { titre: string; href: string }
+  suivant?: { titre: string; href: string; boucle?: boolean }
 }
 
 /** Délai entre deux pas à la molette : un seul geste du pavé tactile ne saute pas trois écrans. */
 const PAUSE_MOLETTE = 850
 
 export function Recit(p: RecitProps) {
-  const { recit } = p
+  const { recit, carte } = p
   const total = recit.scenes.length + 2
   const [n, setN] = useState(0)
   const [choisies, setChoisies] = useState<string[]>([])
+  const [choix, setChoix] = useState<Record<string, string>>({})
   const ecrans = useRef<(HTMLElement | null)[]>([])
   const enPause = useRef(0)
   const depart = useRef<{ x: number; y: number } | null>(null)
 
   const aller = useCallback((k: number) => setN(Math.max(0, Math.min(total - 1, k))), [total])
 
-  const reperesFil = [recit.debut, ...recit.scenes.map((sc) => sc.heure), recit.fin]
-  const nomsFil = ['Ouverture', ...recit.scenes.map((sc) => `${sc.heure}, ${sc.moment}`), recit.carte.titre]
+  const reperesFil = [recit.debut, ...recit.scenes.map((sc) => sc.repere), recit.fin]
+  const nomsFil = [p.titre, ...recit.scenes.map((sc) => `${sc.heure}, ${sc.moment}`), carte.titre]
 
   // Un écran qui défile lui-même (la carte, sur un petit téléphone) garde le geste
   // tant qu'il n'est pas arrivé au bout.
@@ -111,9 +119,16 @@ export function Recit(p: RecitProps) {
   const basculer = (idee: string) =>
     setChoisies((c) => (c.includes(idee) ? c.filter((x) => x !== idee) : [...c, idee]))
 
-  const lienAction = choisies.length
-    ? `${p.action.href}${p.action.href.includes('?') ? '&' : '?'}envie=${encodeURIComponent(choisies.join(', '))}`
-    : p.action.href
+  // Ce qui a été coché ou choisi sur la carte suit dans le formulaire.
+  const parametres = new URLSearchParams()
+  if (choisies.length) parametres.set('envie', choisies.join(', '))
+  for (const [cle, valeur] of Object.entries(choix)) parametres.set(cle, valeur)
+  const suite = parametres.toString()
+  const lienAction = suite ? `${p.action.href}${p.action.href.includes('?') ? '&' : '?'}${suite}` : p.action.href
+
+  const avecCases = carte.contenu.some((c) => c.type === 'cases')
+  const edition = carte.contenu.find((c) => c.type === 'edition')
+  const libelleAction = edition && edition.type === 'edition' && edition.edition ? 'Je veux ma place' : p.action.libelle
 
   const ecran = (k: number) => ({
     ref: (e: HTMLElement | null) => {
@@ -150,10 +165,10 @@ export function Recit(p: RecitProps) {
             <p className={s.phrase}>{p.phrase}</p>
             <div className={s.actions}>
               <button type="button" className={`bouton ${s.boutonFlamme}`} onClick={() => aller(1)}>
-                Commencer la soirée <span aria-hidden="true">→</span>
+                {recit.commencer} <span aria-hidden="true">→</span>
               </button>
               <button type="button" className={s.lienClair} onClick={() => aller(total - 1)}>
-                Aller à la carte du soir
+                {recit.raccourci}
               </button>
             </div>
           </div>
@@ -167,47 +182,39 @@ export function Recit(p: RecitProps) {
               <h2 tabIndex={-1}>{sc.moment}</h2>
               <p className={s.phrase}>{sc.phrase}</p>
               <p className={s.prepare}>
-                <span className={s.prepareTitre}>Nous préparons · {sc.prepare.titre}</span>
-                {sc.prepare.texte}
+                <span className={s.prepareTitre}>{sc.detail.titre}</span>
+                {sc.detail.texte}
               </p>
             </div>
             <Arche src={sc.image} alt={sc.alt} />
           </section>
         ))}
 
-        <section {...ecran(total - 1)} aria-label={recit.carte.titre}>
+        <section {...ecran(total - 1)} aria-label={carte.titre}>
           <div className={`${s.texte} ${s.texteCarte}`}>
             <p className={s.heure}>{recit.fin}</p>
-            <h2 tabIndex={-1}>Votre soirée, à composer</h2>
-            {recit.carte.note && <p className={s.note}>{recit.carte.note}</p>}
+            <h2 tabIndex={-1}>{carte.accroche}</h2>
+            {carte.note && <p className={s.note}>{carte.note}</p>}
           </div>
 
           <div className={s.carte}>
-            <p className={s.carteTitre}>{recit.carte.titre}</p>
+            <p className={s.carteTitre}>{carte.titre}</p>
             <p className={s.carteReperes}>{p.reperes.map((r) => r.valeur).join(' · ')}</p>
 
-            {p.idees && (
-              <fieldset className={s.idees}>
-                <legend>{p.idees.aide ?? 'Ce qui vous ressemble'}</legend>
-                <ul>
-                  {p.idees.items.map((idee) => {
-                    const oui = choisies.includes(idee)
-                    return (
-                      <li key={idee}>
-                        <button type="button" aria-pressed={oui} className={s.idee} onClick={() => basculer(idee)}>
-                          <span className={s.case} aria-hidden="true" />
-                          {idee}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </fieldset>
-            )}
+            {carte.contenu.map((c, i) => (
+              <Contenu
+                key={i}
+                contenu={c}
+                choisies={choisies}
+                basculer={basculer}
+                choix={choix}
+                choisir={(cle, valeur) => setChoix((v) => ({ ...v, [cle]: valeur }))}
+              />
+            ))}
 
             <div className={s.carteActions}>
               <Link className={`bouton ${s.boutonFlamme}`} href={lienAction}>
-                {p.action.libelle}
+                {libelleAction}
               </Link>
               {p.secondaire && (
                 <Link className={s.lienSombre} href={p.secondaire.href}>
@@ -215,11 +222,13 @@ export function Recit(p: RecitProps) {
                 </Link>
               )}
             </div>
-            <p className={s.carteAide} aria-live="polite">
-              {choisies.length
-                ? `${choisies.length} idée${choisies.length > 1 ? 's' : ''} reprise${choisies.length > 1 ? 's' : ''} dans votre demande.`
-                : 'Cochez des idées\u00a0: elles seront reprises dans votre demande.'}
-            </p>
+            {avecCases && (
+              <p className={s.carteAide} aria-live="polite">
+                {choisies.length
+                  ? `${choisies.length} idée${choisies.length > 1 ? 's' : ''} reprise${choisies.length > 1 ? 's' : ''} dans votre demande.`
+                  : 'Cochez des idées\u00a0: elles seront reprises dans votre demande.'}
+              </p>
+            )}
 
             {p.faq.length > 0 && (
               <details className={s.faq}>
@@ -238,13 +247,13 @@ export function Recit(p: RecitProps) {
 
           {p.suivant && (
             <Link className={s.suivant} href={p.suivant.href}>
-              Lieu suivant&nbsp;: {p.suivant.titre} <span aria-hidden="true">→</span>
+              {p.suivant.boucle ? 'Revenir à' : 'Lieu suivant\u00a0:'} {p.suivant.titre} <span aria-hidden="true">→</span>
             </Link>
           )}
         </section>
       </main>
 
-      <nav className={s.fil} aria-label="Le fil du soir">
+      <nav className={s.fil} aria-label="Où vous en êtes">
         <button type="button" className={s.fleche} onClick={() => aller(n - 1)} disabled={n === 0} aria-label="Moment précédent">
           ←
         </button>
@@ -285,6 +294,137 @@ export function Recit(p: RecitProps) {
       </p>
     </div>
   )
+}
+
+/** Un élément de la carte de fin. */
+function Contenu({
+  contenu: c,
+  choisies,
+  basculer,
+  choix,
+  choisir,
+}: {
+  contenu: ContenuVue
+  choisies: string[]
+  basculer: (idee: string) => void
+  choix: Record<string, string>
+  choisir: (cle: string, valeur: string) => void
+}) {
+  const nom = useId()
+  switch (c.type) {
+    case 'cases':
+      return (
+        <fieldset className={s.idees}>
+          <legend>{c.aide}</legend>
+          <ul>
+            {c.items.map((idee) => (
+              <li key={idee}>
+                <button type="button" aria-pressed={choisies.includes(idee)} className={s.idee} onClick={() => basculer(idee)}>
+                  <span className={s.case} aria-hidden="true" />
+                  {idee}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </fieldset>
+      )
+
+    case 'choix':
+      return (
+        <fieldset className={s.idees}>
+          <legend>{c.aide}</legend>
+          <div className={s.pastilles}>
+            {c.options.map((o) => (
+              <label key={o.valeur} className={s.pastille}>
+                <input
+                  type="radio"
+                  name={nom}
+                  value={o.valeur}
+                  checked={choix[c.parametre] === o.valeur}
+                  onChange={() => choisir(c.parametre, o.valeur)}
+                />
+                <span>{o.libelle}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      )
+
+    case 'liens':
+      return (
+        <div className={s.idees}>
+          <p className={s.legende}>{c.aide}</p>
+          <ul className={s.liens}>
+            {c.liens.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={s.lienLieu}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={l.image} alt="" width={1344} height={752} loading="lazy" />
+                  <span className={s.lienTexte}>
+                    <span className={s.lienTitre}>{l.titre}</span>
+                    <span className={s.lienPhrase}>{l.texte}</span>
+                  </span>
+                  <span className={s.lienFleche} aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+
+    case 'liste':
+      return (
+        <div className={s.idees}>
+          <p className={s.legende}>{c.titre}</p>
+          <ul className={s.liste}>
+            {c.items.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      )
+
+    case 'edition': {
+      const e = c.edition
+      if (!e)
+        return (
+          <div className={s.edition}>
+            <p className={s.editionDate}>À annoncer</p>
+            <p>
+              Le thème, la date, le lieu et le prix seront publiés ici. Laissez un contact&nbsp;: vous serez prévenu en
+              premier, par WhatsApp, appel ou e-mail.
+            </p>
+          </div>
+        )
+      const champs: [string, string][] = [
+        ['Thème', e.theme],
+        ['Date', e.date],
+        ['Lieu', e.lieu],
+        ['Durée', e.duree],
+        ['Prix', e.prix],
+      ]
+      return (
+        <div className={s.edition}>
+          <dl>
+            {champs.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className={s.legende}>Inclus</p>
+          <ul className={s.liste}>
+            {e.inclusions.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    }
+  }
 }
 
 /** L'image dans une arche, comme les ouvertures de la Maison. */

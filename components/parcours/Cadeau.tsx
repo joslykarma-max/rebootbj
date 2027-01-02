@@ -29,19 +29,22 @@ export default function Cadeau({ experienceInitiale }: { experienceInitiale?: Ex
 
   const etapes: Etape[] = [
     {
-      titre: 'À qui aimeriez-vous offrir un moment à part ?',
+      titre: 'À qui aimeriez-vous offrir un moment à part ?',
+      court: 'Pour qui',
       contenu: (
         <Texte libelle="Son prénom" valeur={destinataire} onChange={setDestinataire} maxLength={80} autoComplete="off" />
       ),
       verifier: () => (destinataire.trim().length < 2 ? 'Indiquez son prénom.' : null),
     },
     {
-      titre: `Pour quelle occasion ?`,
+      titre: `Pour quelle occasion ?`,
+      court: 'Occasion',
       contenu: <Choix legende="Occasion" options={OCCASIONS} valeur={occasion} onChange={setOccasion} />,
       verifier: () => (!occasion ? 'Choisissez une occasion.' : null),
     },
     {
-      titre: `Quel moment offrir à ${prenom} ?`,
+      titre: `Quel moment offrir à ${prenom} ?`,
+      court: 'Moment',
       contenu: (
         <>
           <Choix legende="Moment" grand options={MOMENTS} valeur={experience} onChange={setExperience} />
@@ -52,7 +55,8 @@ export default function Cadeau({ experienceInitiale }: { experienceInitiale?: Ex
       verifier: () => (!experience ? 'Choisissez un moment.' : !budget ? 'Choisissez un budget indicatif.' : null),
     },
     {
-      titre: 'Un mot pour accompagner le cadeau ?',
+      titre: 'Un mot pour accompagner le cadeau ?',
+      court: 'Votre mot',
       aide: 'Il sera glissé dans l’enveloppe. Vous pouvez le laisser vide.',
       contenu: (
         <Zone
@@ -65,20 +69,22 @@ export default function Cadeau({ experienceInitiale }: { experienceInitiale?: Ex
       ),
     },
     {
-      titre: 'Et vous, comment vous joindre ?',
+      titre: 'Et vous, comment vous joindre ?',
+      court: 'Contact',
       aide: 'Nous vous contactons pour finaliser le cadeau. Rien n’est envoyé à la personne sans votre accord.',
       contenu: <ChampsContact valeur={contact} onChange={setContact} />,
       verifier: () => verifierContact(contact),
     },
     {
       titre: 'Votre cadeau',
+      court: 'Enveloppe',
       contenu: (
         <>
           <div className={s.enveloppe}>
             <p className={s.enveloppePour}>Pour {prenom}</p>
             {occasion && <p className={s.enveloppeOccasion}>{occasion}</p>}
             {moment && <p className={s.enveloppeMoment}>{moment}</p>}
-            {message.trim() && <p className={s.enveloppeMessage}>« {message.trim()} »</p>}
+            {message.trim() && <p className={s.enveloppeMessage}>« {message.trim()} »</p>}
             <p className={s.enveloppeDe}>De la part de {contact.nom.trim()}</p>
           </div>
           <Recap

@@ -1,9 +1,8 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import LieuDetail from '@/components/detail/LieuDetail'
-import { Recit } from '@/components/detail/Recit'
+import { Recit, type CarteVue } from '@/components/detail/Recit'
 import { LIEUX } from '@/lib/lieux'
-import { OFFRES } from '@/lib/offres'
+import { EDITION, OFFRES } from '@/lib/offres'
 
 // Une page détail par lieu : /lieux/maison, /lieux/soir-a-deux, etc.
 // Générées à la compilation ; toute autre adresse renvoie la page introuvable.
@@ -47,15 +46,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PageLieu({ params }: Props) {
   const { slug } = await params
   const i = LIEUX.findIndex((l) => l.slug === slug)
-  if (i < 0 || !OFFRES[slug]) notFound()
   const offre = OFFRES[slug]
-  if (!offre.recit) return <LieuDetail index={i} />
+  if (i < 0 || !offre) notFound()
 
-  // Une page en scènes : la carte de fin reprend les idées et les questions de l'offre.
   const lieu = LIEUX[i]
-  const suivant = LIEUX[i + 1]
-  const pastilles = offre.blocs.find((b) => b.type === 'pastilles')
-  const faq = offre.blocs.find((b) => b.type === 'faq')
+  const suivant = LIEUX[i + 1] ?? LIEUX[0]
+
+  // La carte de fin, avec les liens et l'édition résolus ici (le composant reste léger).
+  const carte: CarteVue = {
+    ...offre.recit.carte,
+    contenu: offre.recit.carte.contenu.map((c) => {
+      if (c.type === 'liens')
+        return {
+          type: 'liens',
+          aide: c.aide,
+          liens: c.slugs.map((s) => {
+            const k = LIEUX.findIndex((l) => l.slug === s)
+            return { titre: LIEUX[k].titre, texte: LIEUX[k].texte, image: `/lieux/${k}.webp`, href: `/lieux/${s}` }
+          }),
+        }
+      if (c.type === 'edition') return { type: 'edition', edition: EDITION }
+      return c
+    }),
+  }
+
   return (
     <Recit
       titre={lieu.titre}
@@ -65,12 +79,12 @@ export default async function PageLieu({ params }: Props) {
       decor={lieu.decor}
       retour={i ? `/lieux#${lieu.slug}` : '/lieux'}
       recit={offre.recit}
-      idees={pastilles ? { aide: pastilles.aide, items: pastilles.items } : null}
-      faq={faq ? faq.questions : []}
+      carte={carte}
+      faq={offre.faq ?? []}
       reperes={offre.reperes}
       action={offre.action}
       secondaire={offre.actionSecondaire}
-      suivant={suivant && OFFRES[suivant.slug] ? { titre: suivant.titre, href: `/lieux/${suivant.slug}` } : undefined}
+      suivant={{ titre: suivant.titre, href: `/lieux/${suivant.slug}`, boucle: i + 1 >= LIEUX.length }}
     />
   )
 }

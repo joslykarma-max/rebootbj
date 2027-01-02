@@ -20,7 +20,7 @@ export default function Contact() {
       setEtape={setEtape}
       etapes={[
         {
-          titre: 'Une question, une idée ?',
+          titre: 'Une question, une idée ?',
           contenu: (
             <>
               <Zone libelle="Votre message" valeur={message} onChange={setMessage} rows={4} />
