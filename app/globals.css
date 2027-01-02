@@ -86,13 +86,13 @@ a {
 /* Logo (image) : hauteur donnée par --h, largeur proportionnelle */
 .logo {
   display: block;
-  height: var(--h, 44px);
+  height: var(--h, 34px);
   width: auto;
   max-width: 100%;
 }
 @media (max-width: 600px) {
   .logo {
-    height: calc(var(--h, 44px) * 0.8);
+    height: calc(var(--h, 34px) * 0.8);
   }
 }
 

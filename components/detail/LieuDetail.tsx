@@ -84,7 +84,7 @@ export default function LieuDetail({ index }: { index: number }) {
       </main>
 
       <footer className={s.pied}>
-        <Logo taille={34} />
+        <Logo taille={28} />
         <ul>
           <li>
             <Link href="/lieux">Les lieux</Link>

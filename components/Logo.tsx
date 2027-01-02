@@ -7,7 +7,7 @@ import type { CSSProperties } from 'react'
 
 const RATIO = 1414 / 558 // largeur / hauteur de l'image recadrée
 
-export function Logo({ className, taille = 44 }: { className?: string; taille?: number }) {
+export function Logo({ className, taille = 34 }: { className?: string; taille?: number }) {
   const largeur = Math.round(taille * RATIO)
   return (
     // eslint-disable-next-line @next/next/no-img-element
